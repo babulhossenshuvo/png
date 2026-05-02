@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelForge — Image Compressor, Converter & Optimizer</title>
+  <meta name="description" content="Compress, convert, crop, resize and optimize images for web. Convert PNG to WebP, add SEO metadata. Perfect for Shopify, WordPress and e-commerce.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <!-- Header -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="url(#logo-grad)"/>
+          <path d="M8 20L13 12L17 18L20 14L24 20H8Z" fill="white" opacity="0.9"/>
+          <circle cx="21" cy="11" r="3" fill="white" opacity="0.8"/>
+          <defs><linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+        </svg>
+        <span>PixelForge</span>
+      </div>
+      <nav class="header-nav">
+        <a href="#" class="nav-link active" data-section="compress">Compress</a>
+        <a href="#" class="nav-link" data-section="convert">Convert</a>
+        <a href="#" class="nav-link" data-section="resize">Resize</a>
+        <a href="#" class="nav-link" data-section="crop">Crop</a>
+        <a href="#" class="nav-link" data-section="seo">SEO Meta</a>
+        <a href="#" id="btn-support-nav" class="nav-link nav-support">💝 Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-main">
+    <!-- Upload Area -->
+    <section id="upload-section">
+      <div id="upload-zone" class="upload-zone">
+        <div class="upload-icon">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="16" width="48" height="36" rx="4" stroke="currentColor" stroke-width="2" fill="none"/>
+            <path d="M20 44L28 32L34 40L38 35L44 44H20Z" stroke="currentColor" stroke-width="2" fill="none"/>
+            <circle cx="40" cy="25" r="4" stroke="currentColor" stroke-width="2" fill="none"/>
+            <path d="M32 8V20M26 14L32 8L38 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>Drop your images here</h2>
+        <p>or click to browse • PNG, JPG, WebP, GIF, BMP, TIFF, AVIF • <strong>Single or Bulk</strong></p>
+        <button id="browse-btn" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          Browse Files
+        </button>
+        <input type="file" id="file-input" accept="image/*" multiple hidden>
+      </div>
+    </section>
+
+    <!-- Workspace (hidden until image loaded) -->
+    <section id="workspace" class="hidden">
+      <!-- Bulk Queue -->
+      <div id="bulk-queue" class="bulk-queue hidden">
+        <div class="bulk-header">
+          <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Bulk Queue <span id="bulk-count" class="badge">0 files</span></h3>
+          <div class="bulk-actions">
+            <button id="btn-add-more" class="btn btn-ghost btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Add More</button>
+            <button id="btn-remove-all" class="btn btn-ghost btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg> Clear All</button>
+          </div>
+        </div>
+        <div id="bulk-list" class="bulk-list"></div>
+        <div class="bulk-footer">
+          <div class="bulk-total">Total: <strong id="bulk-total-size">0 KB</strong></div>
+          <div class="bulk-footer-actions">
+            <button id="btn-process-all" class="btn btn-primary btn-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Process All</button>
+            <button id="btn-download-all" class="btn btn-success btn-sm hidden"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Download All (.zip)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top toolbar -->
+      <div class="workspace-toolbar">
+        <div class="file-info">
+          <span id="file-name" class="file-name">image.png</span>
+          <span id="file-original-size" class="file-size badge">5.2 MB</span>
+          <span id="file-dimensions" class="file-dims badge">3840 × 2160</span>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-new-file" class="btn btn-ghost" title="Upload new image">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            New
+          </button>
+          <button id="btn-reset" class="btn btn-ghost" title="Reset all changes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-layout">
+        <!-- Preview Area -->
+        <div class="preview-panel">
+          <div class="preview-header">
+            <div class="preview-tabs">
+              <button class="preview-tab active" data-preview="original">Original</button>
+              <button class="preview-tab" data-preview="processed">Processed</button>
+              <button class="preview-tab" data-preview="compare">Compare</button>
+            </div>
+          </div>
+          <div class="preview-canvas-wrapper">
+            <canvas id="preview-canvas"></canvas>
+            <canvas id="crop-overlay-canvas" class="hidden"></canvas>
+          </div>
+          <!-- Compare Stats -->
+          <div id="compare-stats" class="compare-stats hidden">
+            <div class="stat-card">
+              <span class="stat-label">Original</span>
+              <span id="stat-original-size" class="stat-value">5.2 MB</span>
+            </div>
+            <div class="stat-card accent">
+              <span class="stat-label">Processed</span>
+              <span id="stat-processed-size" class="stat-value">—</span>
+            </div>
+            <div class="stat-card success">
+              <span class="stat-label">Saved</span>
+              <span id="stat-saved" class="stat-value">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">New Dimensions</span>
+              <span id="stat-dimensions" class="stat-value">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="controls-panel">
+          <!-- Compress Section -->
+          <div id="panel-compress" class="control-section active">
+            <h3 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Compression
+            </h3>
+            <div class="control-group">
+              <label>Quality</label>
+              <div class="slider-group">
+                <input type="range" id="quality-slider" min="1" max="100" value="80" class="slider">
+                <span id="quality-value" class="slider-value">80%</span>
+              </div>
+              <div class="quality-presets">
+                <button class="preset-btn" data-quality="30">Low<br><small>Max compress</small></button>
+                <button class="preset-btn active" data-quality="60">Medium<br><small>Balanced</small></button>
+                <button class="preset-btn" data-quality="80">High<br><small>Good quality</small></button>
+                <button class="preset-btn" data-quality="95">Best<br><small>Minimal loss</small></button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Target Size (optional)</label>
+              <div class="target-size-row">
+                <input type="number" id="target-size-input" placeholder="e.g. 500" class="input" min="1">
+                <select id="target-size-unit" class="select">
+                  <option value="KB">KB</option>
+                  <option value="MB">MB</option>
+                </select>
+                <button id="btn-auto-compress" class="btn btn-sm btn-accent">Auto</button>
+              </div>
+              <p class="hint">Auto-adjust quality to hit target file size</p>
+            </div>
+          </div>
+
+          <!-- Convert Section -->
+          <div id="panel-convert" class="control-section">
+            <h3 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M4 4l17 17"/></svg>
+              Format Conversion
+            </h3>
+            <div class="control-group">
+              <label>Output Format</label>
+              <div class="format-grid">
+                <button class="format-btn active" data-format="webp">
+                  <span class="format-icon">WebP</span>
+                  <small>Best for web</small>
+                </button>
+                <button class="format-btn" data-format="jpeg">
+                  <span class="format-icon">JPEG</span>
+                  <small>Universal</small>
+                </button>
+                <button class="format-btn" data-format="png">
+                  <span class="format-icon">PNG</span>
+                  <small>Lossless</small>
+                </button>
+                <button class="format-btn" data-format="avif">
+                  <span class="format-icon">AVIF</span>
+                  <small>Next-gen</small>
+                </button>
+              </div>
+            </div>
+            <div class="info-card">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <div>
+                <strong>WebP recommended for Shopify</strong>
+                <p>WebP offers 25-35% better compression than JPEG with similar quality. Ideal for e-commerce product images.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resize Section -->
+          <div id="panel-resize" class="control-section">
+            <h3 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              Resize & Scale
+            </h3>
+            <div class="control-group">
+              <label>Dimensions</label>
+              <div class="dimension-inputs">
+                <div class="dim-input-group">
+                  <span class="dim-label">W</span>
+                  <input type="number" id="resize-width" class="input" placeholder="Width" min="1">
+                  <span class="dim-unit">px</span>
+                </div>
+                <button id="btn-lock-ratio" class="btn-link-icon active" title="Lock aspect ratio">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                </button>
+                <div class="dim-input-group">
+                  <span class="dim-label">H</span>
+                  <input type="number" id="resize-height" class="input" placeholder="Height" min="1">
+                  <span class="dim-unit">px</span>
+                </div>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Scale Presets</label>
+              <div class="scale-presets">
+                <button class="preset-btn" data-scale="0.25">25%</button>
+                <button class="preset-btn" data-scale="0.5">50%</button>
+                <button class="preset-btn" data-scale="0.75">75%</button>
+                <button class="preset-btn active" data-scale="1">100%</button>
+                <button class="preset-btn" data-scale="1.5">150%</button>
+                <button class="preset-btn" data-scale="2">200%</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Shopify Presets</label>
+              <div class="shopify-presets">
+                <button class="preset-btn wide" data-preset="2048x2048">Product<br><small>2048×2048</small></button>
+                <button class="preset-btn wide" data-preset="1200x628">Social Share<br><small>1200×628</small></button>
+                <button class="preset-btn wide" data-preset="1920x1080">Banner<br><small>1920×1080</small></button>
+                <button class="preset-btn wide" data-preset="600x600">Thumbnail<br><small>600×600</small></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Crop Section -->
+          <div id="panel-crop" class="control-section">
+            <h3 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.13 1L6 16a2 2 0 002 2h15"/><path d="M1 6.13L16 6a2 2 0 012 2v15"/></svg>
+              Crop
+            </h3>
+            <div class="control-group">
+              <label>Aspect Ratio</label>
+              <div class="crop-ratios">
+                <button class="preset-btn active" data-ratio="free">Free</button>
+                <button class="preset-btn" data-ratio="1:1">1:1</button>
+                <button class="preset-btn" data-ratio="4:3">4:3</button>
+                <button class="preset-btn" data-ratio="16:9">16:9</button>
+                <button class="preset-btn" data-ratio="3:2">3:2</button>
+                <button class="preset-btn" data-ratio="9:16">9:16</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Crop Area</label>
+              <div class="crop-inputs">
+                <div class="crop-input-row">
+                  <div class="dim-input-group">
+                    <span class="dim-label">X</span>
+                    <input type="number" id="crop-x" class="input" value="0" min="0">
+                  </div>
+                  <div class="dim-input-group">
+                    <span class="dim-label">Y</span>
+                    <input type="number" id="crop-y" class="input" value="0" min="0">
+                  </div>
+                </div>
+                <div class="crop-input-row">
+                  <div class="dim-input-group">
+                    <span class="dim-label">W</span>
+                    <input type="number" id="crop-w" class="input" placeholder="Width" min="1">
+                  </div>
+                  <div class="dim-input-group">
+                    <span class="dim-label">H</span>
+                    <input type="number" id="crop-h" class="input" placeholder="Height" min="1">
+                  </div>
+                </div>
+              </div>
+              <button id="btn-apply-crop" class="btn btn-accent btn-full">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Apply Crop
+              </button>
+            </div>
+          </div>
+
+          <!-- SEO Section -->
+          <div id="panel-seo" class="control-section">
+            <h3 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              SEO Metadata
+            </h3>
+            <div class="control-group">
+              <label for="seo-filename">File Name (SEO-friendly)</label>
+              <input type="text" id="seo-filename" class="input" placeholder="e.g. red-running-shoes-nike">
+              <p class="hint">Use hyphens, no spaces. Helps with image search ranking.</p>
+            </div>
+            <div class="control-group">
+              <label for="seo-alt">Alt Text</label>
+              <textarea id="seo-alt" class="input textarea" rows="2" placeholder="e.g. Red Nike running shoes side view on white background"></textarea>
+              <p class="hint">Describe the image content for accessibility & SEO.</p>
+            </div>
+            <div class="control-group">
+              <label for="seo-title">Title Attribute</label>
+              <input type="text" id="seo-title" class="input" placeholder="e.g. Nike Air Max 90 - Red">
+            </div>
+            <div class="control-group">
+              <label for="seo-caption">Caption</label>
+              <textarea id="seo-caption" class="input textarea" rows="2" placeholder="e.g. Step into comfort with the Nike Air Max 90"></textarea>
+            </div>
+            <div class="seo-preview-card">
+              <h4>SEO Preview</h4>
+              <div id="seo-preview-content">
+                <div class="seo-preview-image">
+                  <div class="seo-preview-placeholder">Image Preview</div>
+                </div>
+                <div class="seo-preview-text">
+                  <span class="seo-preview-filename" id="seo-preview-fn">filename.webp</span>
+                  <span class="seo-preview-alt" id="seo-preview-alt">Alt text will appear here</span>
+                </div>
+              </div>
+            </div>
+            <div class="info-card">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <div>
+                <strong>SEO Tips</strong>
+                <p>Use descriptive filenames with keywords. Write alt text that describes the image content naturally. Keep titles concise but informative.</p>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- Process & Download -->
+          <div class="action-bar">
+            <button id="btn-process" class="btn btn-primary btn-lg btn-full">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Process Image
+            </button>
+            <button id="btn-download" class="btn btn-success btn-lg btn-full hidden">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Download Optimized Image
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Processing Overlay -->
+    <div id="processing-overlay" class="processing-overlay hidden">
+      <div class="processing-content">
+        <div class="spinner"></div>
+        <p id="processing-text">Processing your image...</p>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Support Modal -->
+  <div id="support-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close">✕</button>
+      <div class="modal-header-icon">💝</div>
+      <h2>Support the Developer</h2>
+      <p class="modal-subtitle">PixelForge is <strong>100% free</strong> to use — no limits, no ads, no signup. If this tool saved you time and you'd like to help keep it running, consider a small gift. Every contribution helps with server costs, maintenance & future features.</p>
+
+      <div class="support-cards">
+        <div class="support-card">
+          <div class="support-card-icon">🏦</div>
+          <h4>Bank Transfer</h4>
+          <div class="support-detail"><span>Name:</span><strong>Babul Hossen</strong></div>
+          <div class="support-detail"><span>A/C:</span><strong>0373201000047065</strong></div>
+          <div class="support-detail"><span>Bank:</span><strong>United Commercial Bank Ltd</strong></div>
+          <div class="support-detail"><span>Branch:</span><strong>Jeshore</strong></div>
+        </div>
+        <div class="support-card">
+          <div class="support-card-icon">📱</div>
+          <h4>bKash / Mobile</h4>
+          <div class="support-detail"><span>bKash:</span><strong>01858404743</strong></div>
+          <div class="support-detail"><span>Mobile:</span><strong>01858404743</strong></div>
+        </div>
+        <div class="support-card">
+          <div class="support-card-icon">✉️</div>
+          <h4>Contact</h4>
+          <div class="support-detail"><span>Email:</span><strong>babulhossenshuvo@gmail.com</strong></div>
+        </div>
+      </div>
+
+      <div class="thank-you-box">
+        <h3>🙏 Thank You!</h3>
+        <p>Thank you so much for using PixelForge! Your support — whether it's a kind word, sharing this tool, or a small contribution — means the world. Together we can keep building amazing free tools for everyone.</p>
+        <p class="dev-name">— Babul Hossen, Developer</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
